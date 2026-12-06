@@ -1,0 +1,4 @@
+firmware/monitor_saude/config.h
+.DS_Store
+*.bin
+build/

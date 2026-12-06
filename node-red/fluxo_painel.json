@@ -1,0 +1,858 @@
+[
+  {
+    "id": "f_tab",
+    "type": "tab",
+    "label": "Monitoramento de Saúde IoT",
+    "disabled": false,
+    "info": "Painel do projeto Monitoramento de Saúde em Tempo Real (ESP32 + MQTT)."
+  },
+  {
+    "id": "brk",
+    "type": "mqtt-broker",
+    "name": "Broker MQTT",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "aba_painel",
+    "type": "ui_tab",
+    "name": "Monitoramento",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "g_sinais",
+    "type": "ui_group",
+    "name": "Sinais vitais",
+    "tab": "aba_painel",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_alarme",
+    "type": "ui_group",
+    "name": "Dispositivo e alarme",
+    "tab": "aba_painel",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_med",
+    "type": "ui_group",
+    "name": "Medição de tempos de resposta",
+    "tab": "aba_painel",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "in_sinais",
+    "type": "mqtt in",
+    "name": "sinais",
+    "topic": "saude/paciente01/sinais",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "fn_sinais"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_sinais",
+    "type": "function",
+    "name": "separa sinais",
+    "func": "// Separa o JSON publicado pelo ESP32 para os indicadores e o gráfico.\nconst p = msg.payload;\nconst g = [];\nlet fc = null, sp = null, te = null;\nif (p.bpm  !== null && p.bpm  !== undefined) { fc = {payload: p.bpm};  g.push({topic: 'FC (bpm)',   payload: p.bpm}); }\nif (p.spo2 !== null && p.spo2 !== undefined) { sp = {payload: p.spo2}; g.push({topic: 'SpO2 (%)',  payload: p.spo2}); }\nif (p.temp !== null && p.temp !== undefined) { te = {payload: p.temp}; g.push({topic: 'Temp. (°C)', payload: p.temp}); }\nconst leitura = {payload: p.dedo ? (p.valido ? 'válida' : 'estabilizando…') : 'sem dedo no sensor'};\nreturn [fc, sp, te, g, leitura];",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 80,
+    "wires": [
+      [
+        "g_fc"
+      ],
+      [
+        "g_spo2"
+      ],
+      [
+        "g_temp"
+      ],
+      [
+        "ch_sinais"
+      ],
+      [
+        "t_leitura"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "g_fc",
+    "type": "ui_gauge",
+    "name": "Freq. cardíaca",
+    "group": "g_sinais",
+    "order": 1,
+    "width": "2",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Freq. cardíaca",
+    "label": "bpm",
+    "format": "{{value}}",
+    "min": 30,
+    "max": 180,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "50",
+    "seg2": "120",
+    "diff": false,
+    "className": "",
+    "x": 580,
+    "y": 20,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "g_spo2",
+    "type": "ui_gauge",
+    "name": "SpO2",
+    "group": "g_sinais",
+    "order": 2,
+    "width": "2",
+    "height": "3",
+    "gtype": "gage",
+    "title": "SpO2",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 80,
+    "max": 100,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "92",
+    "seg2": "95",
+    "diff": false,
+    "className": "",
+    "x": 580,
+    "y": 60,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "g_temp",
+    "type": "ui_gauge",
+    "name": "Temperatura",
+    "group": "g_sinais",
+    "order": 3,
+    "width": "2",
+    "height": "3",
+    "gtype": "gage",
+    "title": "Temperatura",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 34,
+    "max": 41,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "37.2",
+    "seg2": "37.8",
+    "diff": false,
+    "className": "",
+    "x": 580,
+    "y": 100,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "ch_sinais",
+    "type": "ui_chart",
+    "name": "Histórico dos sinais",
+    "group": "g_sinais",
+    "order": 5,
+    "width": "6",
+    "height": "4",
+    "label": "Histórico dos sinais",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Aguardando dados",
+    "dot": true,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": "10",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#1f77b4",
+      "#d62728",
+      "#2ca02c",
+      "#ff7f0e",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 590,
+    "y": 140,
+    "wires": [
+      []
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "t_leitura",
+    "type": "ui_text",
+    "group": "g_sinais",
+    "order": 4,
+    "width": "6",
+    "height": "1",
+    "name": "Leitura",
+    "label": "Leitura",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "",
+    "color": "#000000",
+    "x": 570,
+    "y": 180,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "in_status",
+    "type": "mqtt in",
+    "name": "status",
+    "topic": "saude/paciente01/status",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 240,
+    "wires": [
+      [
+        "t_status"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "t_status",
+    "type": "ui_text",
+    "group": "g_alarme",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "name": "Dispositivo",
+    "label": "Dispositivo",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "",
+    "color": "#000000",
+    "x": 360,
+    "y": 240,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "in_alerta",
+    "type": "mqtt in",
+    "name": "alerta",
+    "topic": "saude/paciente01/alerta",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 300,
+    "wires": [
+      [
+        "fn_alerta"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_alerta",
+    "type": "function",
+    "name": "formata alerta",
+    "func": "const p = msg.payload;\nconst nomes = {frequencia_cardiaca: 'Frequência cardíaca', spo2: 'SpO2', temperatura: 'Temperatura'};\nconst nome = nomes[p.sinal] || p.sinal;\nconst txt = p.evento === 'inicio' ? `ALERTA: ${nome} = ${p.valor}` : `Alerta encerrado (${nome})`;\nreturn [{payload: txt}, {payload: txt, topic: 'Monitoramento de saúde'}];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 300,
+    "wires": [
+      [
+        "t_alerta"
+      ],
+      [
+        "toast"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "t_alerta",
+    "type": "ui_text",
+    "group": "g_alarme",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "name": "Último alerta",
+    "label": "Último alerta",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": "",
+    "color": "#000000",
+    "x": 560,
+    "y": 280,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "toast",
+    "type": "ui_toast",
+    "position": "top right",
+    "displayTime": "5",
+    "highlight": "",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "",
+    "name": "notificação",
+    "x": 570,
+    "y": 320,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_sil",
+    "type": "ui_button",
+    "name": "Silenciar",
+    "group": "g_alarme",
+    "order": 3,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "label": "Silenciar",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "silenciar",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 140,
+    "y": 380,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_aci",
+    "type": "ui_button",
+    "name": "Acionar",
+    "group": "g_alarme",
+    "order": 4,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "label": "Acionar",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "#ca3838",
+    "className": "",
+    "icon": "",
+    "payload": "acionar",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 140,
+    "y": 420,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_par",
+    "type": "ui_button",
+    "name": "Parar",
+    "group": "g_alarme",
+    "order": 5,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "label": "Parar",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "parar",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 140,
+    "y": 460,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_mmax",
+    "type": "ui_button",
+    "name": "Medir MAX30101",
+    "group": "g_med",
+    "order": 1,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "Medir MAX30101",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "medir:max30101",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 520,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_mmlx",
+    "type": "ui_button",
+    "name": "Medir MLX90614",
+    "group": "g_med",
+    "order": 2,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "Medir MLX90614",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "medir:mlx90614",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 560,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_tbuz",
+    "type": "ui_button",
+    "name": "Testar buzzer",
+    "group": "g_med",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "Testar buzzer",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "teste_buzzer",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 150,
+    "y": 600,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_tled",
+    "type": "ui_button",
+    "name": "Testar LED",
+    "group": "g_med",
+    "order": 4,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "Testar LED",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "teste_led",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 140,
+    "y": 640,
+    "wires": [
+      [
+        "fn_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_cmd",
+    "type": "function",
+    "name": "monta comando",
+    "func": "// Monta o comando em JSON, com id e horário de envio (t0) para medir a latência.\n// Botões de medição usam \"medir:max30101\" ou \"medir:mlx90614\".\nconst agora = Date.now();\nlet acao = msg.payload, sensor;\nif (acao.startsWith('medir:')) { sensor = acao.split(':')[1]; acao = 'medir'; }\nmsg.payload = {acao: acao, id: String(agora), t0: agora};\nif (sensor) msg.payload.sensor = sensor;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 480,
+    "wires": [
+      [
+        "out_cmd"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "out_cmd",
+    "type": "mqtt out",
+    "name": "comando",
+    "topic": "saude/paciente01/comando",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "brk",
+    "x": 580,
+    "y": 480,
+    "wires": [],
+    "z": "f_tab"
+  },
+  {
+    "id": "in_ack",
+    "type": "mqtt in",
+    "name": "ack",
+    "topic": "saude/paciente01/ack",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 720,
+    "wires": [
+      [
+        "fn_latatu"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "in_med",
+    "type": "mqtt in",
+    "name": "medicao",
+    "topic": "saude/paciente01/medicao",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 760,
+    "wires": [
+      [
+        "fn_latsen"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_latatu",
+    "type": "function",
+    "name": "latência atuador",
+    "func": "// Confirmação de comando enviada pelo ESP32 no momento em que o atuador agiu.\nconst p = msg.payload;\nif (!p.t0) return null;                        // comando sem carimbo de tempo\nconst agora = Date.now();\nconst nomes = {teste_buzzer: 'Buzzer', acionar: 'Buzzer', teste_led: 'LED'};\nif (!nomes[p.acao]) return null;               // silenciar/parar não entram na medição\nreturn {payload: {\n    tipo: 'Atuador',\n    nome: nomes[p.acao] || p.acao,\n    ida: p.t_acao - p.t0,                      // envio do comando -> ação do atuador\n    rtt: agora - p.t0                          // ida e volta completa\n}};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 720,
+    "wires": [
+      [
+        "fn_tabela"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_latsen",
+    "type": "function",
+    "name": "latência sensor",
+    "func": "// Leitura sob demanda: horário da leitura no ESP32 -> chegada ao Node-RED.\nconst p = msg.payload;\nconst agora = Date.now();\nconst nomes = {max30101: 'MAX30101', mlx90614: 'MLX90614'};\nreturn {payload: {\n    tipo: 'Sensor',\n    nome: nomes[p.sensor] || p.sensor,\n    ida: agora - p.t_leitura,                  // detecção -> recebimento na plataforma\n    rtt: p.t0 ? agora - p.t0 : null\n}};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 760,
+    "wires": [
+      [
+        "fn_tabela"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "b_zerar",
+    "type": "ui_button",
+    "name": "Zerar medições",
+    "group": "g_med",
+    "order": 7,
+    "width": "3",
+    "height": "1",
+    "passthru": false,
+    "label": "Zerar medições",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "zerar",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 340,
+    "y": 800,
+    "wires": [
+      [
+        "fn_tabela"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "fn_tabela",
+    "type": "function",
+    "name": "tabela de medições",
+    "func": "// Guarda as medições, calcula as médias e alimenta a tabela e o gráfico.\nlet lista = flow.get('medicoes') || [];\nif (msg.payload === 'zerar') {\n    lista = [];\n} else {\n    const m = msg.payload;\n    const n = lista.filter(x => x.nome === m.nome).length + 1;\n    lista.push({n: n, tipo: m.tipo, nome: m.nome, ida: m.ida, rtt: m.rtt});\n}\nflow.set('medicoes', lista);\n\nconst grupos = {};\nlista.forEach(x => { (grupos[x.nome] = grupos[x.nome] || []).push(x); });\nconst medias = Object.keys(grupos).map(nome => {\n    const g = grupos[nome];\n    const media = g.reduce((s, x) => s + x.ida, 0) / g.length;\n    const rtts = g.filter(x => x.rtt !== null);\n    const mediaRtt = rtts.length ? rtts.reduce((s, x) => s + x.rtt, 0) / rtts.length : null;\n    return {nome: nome, tipo: g[0].tipo, qtd: g.length,\n            media: Math.round(media), mediaRtt: mediaRtt === null ? '-' : Math.round(mediaRtt)};\n});\n\nconst csv = ['Num;Sensor/atuador;Tipo;Tempo de resposta (ms);Ida e volta (ms)']\n    .concat(lista.map(x => `${x.n};${x.nome};${x.tipo};${x.ida};${x.rtt === null ? '' : x.rtt}`))\n    .join('\\n');\n\nconst ultimo = lista.length ? lista[lista.length - 1] : null;\nreturn [\n    {payload: {linhas: lista, medias: medias}},\n    ultimo && msg.payload !== 'zerar' ? {topic: ultimo.nome, payload: ultimo.ida} : null,\n    {payload: csv}\n];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 760,
+    "wires": [
+      [
+        "tpl_tabela"
+      ],
+      [
+        "ch_lat"
+      ],
+      [
+        "dbg_csv"
+      ]
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "tpl_tabela",
+    "type": "ui_template",
+    "group": "g_med",
+    "name": "tabela",
+    "order": 5,
+    "width": "12",
+    "height": "8",
+    "format": "<style>\n.tab-med { width: 100%; border-collapse: collapse; font-size: 14px; }\n.tab-med th, .tab-med td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }\n.tab-med th { background: #eee; }\n</style>\n<table class=\"tab-med\">\n  <tr><th>Núm. medida</th><th>Sensor/atuador</th><th>Tempo de resposta (ms)</th><th>Ida e volta (ms)</th></tr>\n  <tr ng-repeat=\"m in msg.payload.linhas\"><td>{{m.n}}</td><td>{{m.nome}}</td><td>{{m.ida}}</td><td>{{m.rtt === null ? '-' : m.rtt}}</td></tr>\n</table>\n<br>\n<table class=\"tab-med\">\n  <tr><th>Sensor/atuador</th><th>Medidas</th><th>Tempo médio (ms)</th><th>Ida e volta média (ms)</th></tr>\n  <tr ng-repeat=\"r in msg.payload.medias\"><td>{{r.nome}}</td><td>{{r.qtd}}</td><td><b>{{r.media}}</b></td><td>{{r.mediaRtt}}</td></tr>\n</table>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 790,
+    "y": 720,
+    "wires": [
+      []
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "ch_lat",
+    "type": "ui_chart",
+    "name": "Tempo de resposta por medida (ms)",
+    "group": "g_med",
+    "order": 6,
+    "width": "12",
+    "height": "4",
+    "label": "Tempo de resposta por medida (ms)",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Aguardando dados",
+    "dot": true,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": "10",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#1f77b4",
+      "#d62728",
+      "#2ca02c",
+      "#ff7f0e",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 830,
+    "y": 760,
+    "wires": [
+      []
+    ],
+    "z": "f_tab"
+  },
+  {
+    "id": "dbg_csv",
+    "type": "debug",
+    "name": "CSV das medições",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 800,
+    "y": 800,
+    "wires": [],
+    "z": "f_tab"
+  }
+]

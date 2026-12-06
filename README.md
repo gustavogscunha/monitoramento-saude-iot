@@ -6,8 +6,8 @@ Projeto da disciplina **Objetos Inteligentes Conectados** – Análise e Desenvo
 
 > ⚠️ Protótipo com finalidade acadêmica e de demonstração. **Não é um dispositivo médico certificado.**
 
-- 🎥 Vídeo-demonstração: `COLE AQUI O LINK DO YOUTUBE`
-- 🧪 Simulação no Wokwi: veja a pasta [`simulacao-wokwi`](simulacao-wokwi)
+- 🎥 Vídeo-demonstração: https://www.youtube.com/watch?v=LN8Gy2SR67U
+- 🧪 Simulação no Wokwi: https://wokwi.com/projects/482702003057577985 (arquivos na pasta [`simulacao-wokwi`](simulacao-wokwi))
 - 📄 Artigo: [`docs/artigo.pdf`](docs/artigo.pdf)
 
 ---
